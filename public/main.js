@@ -137,6 +137,12 @@ async function initializeLogoGame() {
     finish();
   }
 
+  function getSuccessMessage(score, total) {
+    if (score === total) return "You win!";
+    if (score === 0) return "Better luck next time!";
+    return `${score} of ${total} correct`;
+  }
+
   /** Stop the timer and reveal the score, connection, and full-logo recap. */
   function finish() {
     if (!playing) return;
@@ -145,7 +151,10 @@ async function initializeLogoGame() {
     getById("play-screen").hidden = true;
     getById("result-screen").hidden = false;
     const score = correct.filter(Boolean).length;
-    getById("result-title").textContent = score === correct.length ? "You win!" : `${score} of ${correct.length} correct`;
+
+    // extrapolate success messages into function with message changing based on score
+    getById("result-title").textContent = getSuccessMessage(score, correct.length);
+   
     getById("result-time").textContent = `${formatTime(remaining)}`;
     getById("game-connection").textContent = game.theme;
     getById("game-recap").replaceChildren();
@@ -195,6 +204,13 @@ async function initializeLogoGame() {
     updateClock();
     if (!playing) return;
     const answer = normalizeAnswer(event.target.value);
+
+    // TODO: match partial answers as well
+    // if (game.logos[current].answers.some(ans => ans.startsWith(answer))) {
+    //   return;
+    // }
+
+
     if (game.logos[current].answers.includes(answer)) {
       correct[current] = true;
       getById("answer-status").textContent = `Logo ${current + 1} correct.`;

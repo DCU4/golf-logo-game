@@ -97,7 +97,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "PT Sans Bold", sans-serif;
+  font-family: serif;
   color: var(--game-green);
 }
 
@@ -144,7 +144,7 @@ hr {
 }
 
 .title {
-  font-family: 'PT Sans Bold', serif;
+  font-family: serif;
   text-transform: uppercase;
   font-style: italic;
   font-weight: 500;
@@ -208,16 +208,18 @@ body.game-page {
     padding: 5px 1rem;
     cursor: pointer;
     font-style: italic;
+    font-weight: 600;
+    font-family: 'PT Sans', sans-serif;
   }
 
   button:hover {
     filter: brightness(1.15);
   }
 
-  :focus-visible {
+  /* :focus-visible {
     outline: 3px solid #b47616;
     outline-offset: 4px;
-  }
+  } */
 
   .secondary-button {
     background: white;
