@@ -55,8 +55,14 @@ main {
 }
 
 header {
-  p {
+  .logo-link {
     text-align: left;
+    text-decoration: none;
+    img {
+      max-width: 70px;
+      height: auto;
+      display: block;
+    }
   }
 }
 

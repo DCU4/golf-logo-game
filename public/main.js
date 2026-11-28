@@ -137,10 +137,14 @@ async function initializeLogoGame() {
     finish();
   }
 
+  // Return a success message based on the score.
   function getSuccessMessage(score, total) {
-    if (score === total) return "You win!";
-    if (score === 0) return "Better luck next time!";
-    return `${score} of ${total} correct`;
+    // dumbest if statements of all time by AI lol
+    if (score === total) return "OPEN UP SOME GRAPE: YOU WIN!";
+    if (score === total - 1) return "HIT THE RANGE: 3 out of 4";
+    if (score === total - 2) return "BACK TO THE CLUBHOUSE: 2 out of 4";
+    if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
+    if (score === 0) return "WHIFF: 0 out of 4";
   }
 
   /** Stop the timer and reveal the score, connection, and full-logo recap. */
@@ -210,16 +214,18 @@ async function initializeLogoGame() {
     //   return;
     // }
 
+    // get alterantive answers field, check those for correct answer
+    const alternativeAnswers = game.logos[current].alternativeAnswers || [];
+    if (alternativeAnswers.includes(answer)) {
+      correct[current] = true;
+      getById("answer-status").textContent = `Logo ${current + 1} correct.`;
+      nextQuestion();
+      return;
+    }
 
     if (game.logos[current].answers.includes(answer)) {
       correct[current] = true;
       getById("answer-status").textContent = `Logo ${current + 1} correct.`;
-      // need visual feedback for correct answer
-      getById("answer-input").classList.add("correct");
-      // Clear the temporary correct-answer highlight after half a second.
-      setTimeout(() => {
-        getById("answer-input").classList.remove("correct");
-      }, 500);
       nextQuestion();
     }
   });
