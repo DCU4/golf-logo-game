@@ -1,0 +1,6 @@
+node_modules*
+package-lock.json
+.DS_Store
+credentials.json
+sample-*.json
+TODO.md

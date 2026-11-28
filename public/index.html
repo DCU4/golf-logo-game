@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+  <title>Golf Logo Game</title>
+</head>
+
+<body class="game-page">
+  <main class="game-shell">
+    <header class="">
+      <p>Logo</p>
+      <hr>
+      <h1 class="title">Golf Logo Game</h1>
+    </header>
+    <p class="game-date"><time id="game-date">Daily logo quiz</time></p>
+    <div id="game-container" data-game-url="/api/game" aria-busy="true">
+      <p id="game-status" role="status">Loading game...</p>
+
+      <section id="start-screen" aria-labelledby="start-title" hidden>
+        <h2 id="start-title" class="title"><strong>Four</strong> golf logos. <br /> <strong>Two</strong> minutes.</h2>
+        <p>Name each golf club. <br />
+          Correct answers advance automatically. <br />
+          Skip a logo and come back while time remains.
+        </p>
+        <button id="start-button" type="button">Start &rarr;</button>
+      </section>
+
+      <section id="play-screen" aria-label="Logo quiz" hidden>
+        <div class="game-toolbar">
+          <p id="question-label"></p>
+          <p class="game-clock">Time remaining <span id="game-clock" role="timer" aria-live="off">2:00</span></p>
+        </div>
+        <label for="answer-input" hidden>Name the golf club</label>
+        <input id="answer-input" type="text" autocomplete="off" spellcheck="false" maxlength="200">
+        <div class="logo-frame">
+          <img id="question-logo" alt="Mystery golf club logo">
+        </div>
+        <p id="logo-error" role="alert" hidden></p>
+        <div id="game-progress" class="game-progress" role="group" aria-label="Questions"></div>
+        <div class="game-actions">
+          <button id="skip-button" type="button">Skip &rarr;</button>
+          <button id="give-up-button" class="secondary-button" type="button">Give up</button>
+        </div>
+        <p id="answer-status" class="sr-only" role="status"></p>
+      </section>
+
+
+      <section id="result-screen" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" tabindex="-1"></h2>
+
+        <p>
+          <span><i>Time reamining: </i> </span>
+          <span id="result-time"></span>
+        </p>
+
+        <p>
+          <span><i>The theme: </i> </span>
+          <span id="game-connection"></span>
+        </p>
+
+        <ul id="game-recap" class="game-recap">
+
+        </ul>
+        <button id="share-button" type="button">Share results</button>
+        <p id="share-status" role="status"></p>
+        <label id="share-label" for="share-text" hidden>Copy your results</label>
+        <textarea id="share-text" readonly hidden></textarea>
+      </section>
+
+    </div>
+    <noscript>This game requires JavaScript to play.</noscript>
+  </main>
+</body>
+
+</html>

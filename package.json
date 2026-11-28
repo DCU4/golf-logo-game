@@ -1,0 +1,20 @@
+{
+  "name": "cp-folio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "Dylan Connor",
+  "license": "ISC",
+  "dependencies": {
+    "@contentful/rich-text-html-renderer": "^16.0.2",
+    "@dogstudio/highway": "^2.2.1",
+    "axios": "^1.21.1",
+    "contentful": "^11.12.10",
+    "cors": "^2.8.5",
+    "ejs": "^3.1.5",
+    "express": "^4.17.1"
+  }
+}
