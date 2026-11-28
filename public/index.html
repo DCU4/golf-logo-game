@@ -16,11 +16,13 @@
 <body class="game-page">
   <main class="game-shell">
     <header>
-      <a href="/" class="logo-link">
-        <img src="img/funnel-pin-logo.png" alt="Funnelpin Logo">
-      </a>
+      <div class="flex jcsb">
+        <a href="/" class="logo-link">
+          <img src="img/funnel-pin-logo.png" alt="Funnelpin Logo">
+        </a>
+        <h1 class="title">Golf Logo Game</h1>
+      </div>
       <hr>
-      <h1 class="title">Golf Logo Game</h1>
     </header>
     <p class="game-date"><time id="game-date">Daily logo quiz</time></p>
     <div id="game-container" data-game-url="/api/game" aria-busy="true">
@@ -50,14 +52,14 @@
         <div id="game-progress" class="game-progress" role="group" aria-label="Questions"></div>
         <div class="game-actions">
           <button id="skip-button" type="button">Skip &rarr;</button>
-          <button id="give-up-button" class="secondary-button" type="button">Give up</button>
+          <button id="give-up-button" class="secondary-button give-up-button" type="button">Give up</button>
         </div>
         <p id="answer-status" class="sr-only" role="status"></p>
       </section>
 
 
       <section id="result-screen" aria-labelledby="result-title" hidden>
-        <h2 id="result-title" tabindex="-1"></h2>
+        <h2 id="result-title" class="title" tabindex="-1"></h2>
 
         <p>
           <span><i>Time remaining: </i> </span>

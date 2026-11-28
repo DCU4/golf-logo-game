@@ -58,7 +58,8 @@ async function initializeLogoGame() {
       // if (typeof logo?.golfClubName !== "string" || !logo.golfClubName.trim()) {
       //   throw new Error("Each resolved logo entry needs golfClubName.");
       // }
-      const aliases = logo.acceptedAnswers ?? [];
+      // match partial answers
+      const aliases = logo.alternativeAnswers ?? [];
       // if (!Array.isArray(aliases) || aliases.some(answer =>
       //   typeof answer !== "string" || !normalizeAnswer(answer))) {
       //   throw new Error("acceptedAnswers must be an array of nonempty answer strings.");
@@ -208,20 +209,6 @@ async function initializeLogoGame() {
     updateClock();
     if (!playing) return;
     const answer = normalizeAnswer(event.target.value);
-
-    // TODO: match partial answers as well
-    // if (game.logos[current].answers.some(ans => ans.startsWith(answer))) {
-    //   return;
-    // }
-
-    // get alterantive answers field, check those for correct answer
-    const alternativeAnswers = game.logos[current].alternativeAnswers || [];
-    if (alternativeAnswers.includes(answer)) {
-      correct[current] = true;
-      getById("answer-status").textContent = `Logo ${current + 1} correct.`;
-      nextQuestion();
-      return;
-    }
 
     if (game.logos[current].answers.includes(answer)) {
       correct[current] = true;

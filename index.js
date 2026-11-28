@@ -42,7 +42,6 @@ app.get('/', async (req, res) => {
 app.get('/api/game', async (req, res) => {
   const gameData = await getCustomEntries('game');
   const allFields = gameData.map(item => item.fields);
-  console.log(allFields);
   res.json({items: allFields});
 });
 

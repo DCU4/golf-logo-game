@@ -3,6 +3,7 @@
   --game-yellow: #FFFE96;
   --game-black: #000000;
   --game-white: #FFFFFF;
+  --game-red: #dd7e6bff;
   --game-border-radius: 8px;
 }
 
@@ -59,7 +60,7 @@ header {
     text-align: left;
     text-decoration: none;
     img {
-      max-width: 70px;
+      max-width: 80px;
       height: auto;
       display: block;
     }
@@ -180,11 +181,17 @@ body.game-page {
   }
 
   h1 {
-    font-size: clamp(1.8rem, 6vw, 2.7rem);
+    font-size: 1.5rem;
     width: 100px;
     line-height: .7;
-    margin: 0 auto 1rem;
+    margin: 0;
     font-weight: bold;
+  }
+
+  h2 {
+    &:focus {
+      outline: none;
+    }
   }
 
   .game-date {
@@ -207,7 +214,7 @@ body.game-page {
 
   button {
     border: 2px solid var(--game-green);
-    border-radius: var(--game-border-radius);
+    border-radius: 2rem;
     background: var(--game-green);
     color: var(--game-yellow);
     text-transform: uppercase;
@@ -231,6 +238,13 @@ body.game-page {
     background: white;
     color: var(--game-green);
   }
+
+
+    .give-up-button {
+      border-color: var(--game-green);
+      color: var(--game-green);
+      background: var(--game-red);
+    }
 
   .game-toolbar,
   .game-actions {
@@ -266,7 +280,8 @@ body.game-page {
     background: #eee;
     color: var(--game-green);
     border: 1px solid #888;
-    border-radius: var(--game-border-radius);
+    border-radius: calc(var(--game-border-radius) - 2px);
+    outline: none;
   }
 
   .logo-frame {
@@ -274,10 +289,12 @@ body.game-page {
     border-radius: var(--game-border-radius);
     background: white;
     margin-top: 1rem;
-    aspect-ratio: 4 / 3;
-    padding: 1.5rem;
+    aspect-ratio: 1 / 1;
+    padding: 0.5rem;
     display: grid;
     place-items: center;
+    max-width: 200px;
+    margin: 1rem auto;
   }
 
   .logo-frame img {
@@ -303,9 +320,9 @@ body.game-page {
   }
 
   .progress-circle {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
     padding: 0;
     border-radius: 50%;
     border: 2px solid var(--game-yellow);
@@ -329,7 +346,7 @@ body.game-page {
   .game-recap {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    padding: 0 0 1rem;
   }
 
   .game-recap li {
@@ -434,6 +451,9 @@ body.game-page {
 
 .flex {
   display: flex;
+  &.jcsb {
+    justify-content: space-between;
+  }
 }
 
 
