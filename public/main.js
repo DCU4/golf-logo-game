@@ -123,6 +123,8 @@ async function initializeLogoGame() {
     getById("question-logo").src = game.logos[current].blinded;
     renderProgress();
     getById("answer-input").focus();
+    // scroll the input into view on mobile devices
+    getById("answer-input").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   /** Cycle to the next unanswered logo, or finish when all answers are correct. */
@@ -142,10 +144,11 @@ async function initializeLogoGame() {
   function getSuccessMessage(score, total) {
     // dumbest if statements of all time by AI lol
     if (score === total) return "OPEN UP SOME GRAPE: YOU WIN!";
-    if (score === total - 1) return "HIT THE RANGE: 3 out of 4";
-    if (score === total - 2) return "BACK TO THE CLUBHOUSE: 2 out of 4";
-    if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
-    if (score === 0) return "WHIFF: 0 out of 4";
+    // if (score === total - 1) return "HIT THE RANGE: 3 out of 4";
+    // if (score === total - 2) return "BACK TO THE CLUBHOUSE: 2 out of 4";
+    // if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
+    // if (score === 0) return "0 out of 4";
+    return `${score} out of ${total}`;
   }
 
   /** Stop the timer and reveal the score, connection, and full-logo recap. */

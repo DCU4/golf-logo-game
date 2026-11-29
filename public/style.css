@@ -229,10 +229,9 @@ body.game-page {
     filter: brightness(1.15);
   }
 
-  /* :focus-visible {
-    outline: 3px solid #b47616;
-    outline-offset: 4px;
-  } */
+  :focus-visible {
+    outline: 3px solid var(--game-yellow);
+  }
 
   .secondary-button {
     background: white;
@@ -305,7 +304,11 @@ body.game-page {
   }
 
   #start-screen {
-    padding-top: 2rem;;
+    padding-top: 1rem;
+    h1 {
+      text-align: center;
+      margin: 0 auto 1rem;
+    }
     #start-title {
       font-size: 1.25rem;
       line-height: 1.5;
