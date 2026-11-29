@@ -124,7 +124,7 @@ async function initializeLogoGame() {
     renderProgress();
     getById("answer-input").focus();
     // scroll the input into view on mobile devices
-    getById("answer-input").scrollIntoView({ behavior: "smooth", block: "bottom" });
+    getById("answer-input").scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
   }
 
   /** Cycle to the next unanswered logo, or finish when all answers are correct. */
