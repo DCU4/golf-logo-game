@@ -25,6 +25,31 @@ app.use(cors());
 // app.set('view engine', 'ejs')
 
 
+async function getAllGames() {
+  const entries = await client.getEntries({ 
+    content_type: 'game'
+  });
+  return entries.items
+}
+
+async function getTodaysGame() {
+  const gameDate = new Date().toISOString().slice(0, 10);
+  const entries = await client.getEntries({ 
+    content_type: 'game',
+    'fields.gameDate': gameDate
+  });
+  // if none then get the most recent game
+  if (entries.items.length === 0) {
+    const recentEntries = await client.getEntries({
+      content_type: 'game',
+      order: '-fields.gameDate',
+      limit: 1
+    });
+    return recentEntries.items;
+  }
+  return entries.items
+}
+
 async function getCustomEntries(entry = '', value = '', id = '') {
   let values = '';
   if (value != '') {
@@ -40,7 +65,7 @@ app.get('/', async (req, res) => {
 });
 
 app.get('/api/game', async (req, res) => {
-  const gameData = await getCustomEntries('game');
+  const gameData = await getTodaysGame();
   const allFields = gameData.map(item => item.fields);
   res.json({items: allFields});
 });

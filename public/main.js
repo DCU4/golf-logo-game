@@ -48,10 +48,10 @@ async function initializeLogoGame() {
     }
     const date = fields.gameDate.slice(0, 10);
     const parsedDate = new Date(`${date}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) ||
-        parsedDate.toISOString().slice(0, 10) !== date) {
-      throw new Error("The game date must be a valid ISO date.");
-    }
+    // if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) ||
+    //     parsedDate.toISOString().slice(0, 10) !== date) {
+    //   throw new Error("The game date must be a valid ISO date.");
+    // }
     // Resolve each logo's images and normalize its canonical name and aliases.
     const logos = fields.logos.map(entry => {
       const logo = entry?.fields;
@@ -125,6 +125,8 @@ async function initializeLogoGame() {
     getById("answer-input").focus();
     // scroll the input into view on mobile devices
     getById("answer-input").scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+    // body should also scroll down because keybaord on mobile covers input
+    document.body.scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
   }
 
   /** Cycle to the next unanswered logo, or finish when all answers are correct. */
