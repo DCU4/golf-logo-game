@@ -50,6 +50,32 @@ async function getTodaysGame() {
   return entries.items
 }
 
+// API endpoint to fetch game data, either by today's date or a specific date query parameter
+// Currently onlt supports fetching by exact date and optionally the previous game
+async function getGameByDate(gameDate, previous = false) {
+  console.log(`Fetching game by date: ${gameDate}, previous: ${previous}`);
+  const entries = await client.getEntries({ 
+    content_type: 'game',
+    'fields.gameDate[gte]': gameDate,
+    'fields.gameDate[lte]': gameDate
+  });
+  
+  // TODO: hide prev or next buttons if we are at the most recent or oldest game for that date
+
+  // if none then get the previous or next game based on the 'previous' flag
+  if (entries.items.length === 0) {
+    console.log(`No game found for date: ${gameDate}, fetching ${previous ? 'previous' : 'next'} game.`);
+    const recentEntries = await client.getEntries({
+      content_type: 'game',
+      order: previous ? 'fields.gameDate' : '-fields.gameDate',
+      limit: 1
+    });
+    return recentEntries.items;
+  }
+  return entries.items
+}
+
+
 async function getCustomEntries(entry = '', value = '', id = '') {
   let values = '';
   if (value != '') {
@@ -65,10 +91,15 @@ app.get('/', async (req, res) => {
 });
 
 app.get('/api/game', async (req, res) => {
-  const gameData = await getTodaysGame();
+  // if query parameter 'date' is provided, get the game by that date
+  const gameDate = req.query.date;
+  const isPrevious = req.query.previous === 'true';
+  const gameData = gameDate ? await getGameByDate(gameDate, isPrevious) : await getTodaysGame();
+  console.log(`Fetched game data:`, gameData);
   const allFields = gameData.map(item => item.fields);
   res.json({items: allFields});
 });
+
 
 
 app.listen(process.env.PORT || 8081, () => {

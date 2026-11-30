@@ -223,6 +223,19 @@ body.game-page {
     font-style: italic;
     font-weight: 600;
     font-family: 'PT Sans', sans-serif;
+
+    &.simple-button {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--game-black);
+      text-transform: none;
+      padding: 0;
+      cursor: pointer;
+      font-style: italic;
+      font-weight: 300;
+      font-family: 'PT Sans', sans-serif;
+    }
   }
 
   button:hover {

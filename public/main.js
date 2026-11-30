@@ -37,17 +37,17 @@ async function initializeLogoGame() {
   /** Convert a game object or collection into the quiz's internal data shape. */
   function readGame(response) {
     const fields = (response.items ? response.items[0] : response);
-    console.log(response);
+    // console.log(response);
     // if (!fields || !Array.isArray(fields.logos) || fields.logos.length !== 4) {
     //   throw new Error("The game response must contain exactly four resolved logo entries.");
     // }
     console.log(fields)
-    if (typeof fields.gameTheme !== "string" || !fields.gameTheme.trim() ||
-        typeof fields.gameDate !== "string") {
-      throw new Error("The game response needs gameTheme and gameDate.");
-    }
-    const date = fields.gameDate.slice(0, 10);
-    const parsedDate = new Date(`${date}T00:00:00Z`);
+    // if (typeof fields.gameTheme !== "string" || !fields.gameTheme.trim() ||
+    //     typeof fields.gameDate !== "string") {
+    //   throw new Error("The game response needs gameTheme and gameDate.");
+    // }
+    const date = fields.gameDate;
+    // const parsedDate = new Date(`${date}T00:00:00Z`);
     // if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) ||
     //     parsedDate.toISOString().slice(0, 10) !== date) {
     //   throw new Error("The game date must be a valid ISO date.");
@@ -75,7 +75,12 @@ async function initializeLogoGame() {
         answers: answers
       };
     });
-    return { date, parsedDate, theme: fields.gameTheme, logos };
+
+    return { 
+      date, 
+      theme: fields.gameTheme, 
+      logos 
+    };
   }
 
   /** Format remaining seconds as an M:SS clock display. */
@@ -151,6 +156,15 @@ async function initializeLogoGame() {
     // if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
     // if (score === 0) return "0 out of 4";
     return `${score} out of ${total}`;
+  }
+
+  /** Show and select the results text when automatic sharing is unavailable. */
+  function revealShareText(message) {
+    getById("share-status").textContent = message;
+    getById("share-label").hidden = false;
+    getById("share-text").hidden = false;
+    getById("share-text").focus();
+    getById("share-text").select();
   }
 
   /** Stop the timer and reveal the score, connection, and full-logo recap. */
@@ -277,22 +291,42 @@ async function initializeLogoGame() {
     }
   });
 
-  /** Show and select the results text when automatic sharing is unavailable. */
-  function revealShareText(message) {
-    getById("share-status").textContent = message;
-    getById("share-label").hidden = false;
-    getById("share-text").hidden = false;
-    getById("share-text").focus();
-    getById("share-text").select();
+  // next and previous game function
+  async function changeGame(date, previous = false) {
+    const result = await fetch(`${container.dataset.gameUrl}?date=${date}&previous=${previous}`);
+    const response = await result.json();
+    game = readGame(response);
+    getById("game-date").dateTime = game.date;
+    getById("game-date").textContent = new Date(game.date).toLocaleDateString(undefined, {
+      year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
+    });
+    getById("game-status").hidden = true;
+    getById("start-screen").hidden = false;
   }
+
+  // next and previous game buttons
+  getById("previous-game").addEventListener("click", async () => {
+    const gameDate = getById("game-date").dateTime;
+    const previousDate = new Date(gameDate);
+    previousDate.setDate(previousDate.getDate() - 1);
+    changeGame(previousDate.toISOString().slice(0, 10), true);
+  });
+
+  getById("next-game").addEventListener("click", async () => {
+    const gameDate = getById("game-date").dateTime;
+    const nextDate = new Date(gameDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+    changeGame(nextDate.toISOString().slice(0, 10), false);
+  });
+
 
   try {
     const result = await fetch(container.dataset.gameUrl);
     const response = await result.json();
-    console.log(response);
+    // console.log(response);
     game = readGame(response);
     getById("game-date").dateTime = game.date;
-    getById("game-date").textContent = game.parsedDate.toLocaleDateString(undefined, {
+    getById("game-date").textContent = new Date(game.date).toLocaleDateString(undefined, {
       year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
     });
     getById("game-status").hidden = true;

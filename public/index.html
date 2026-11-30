@@ -24,7 +24,11 @@
       </div>
       <hr>
     </header>
-    <p class="game-date"><time id="game-date">Daily logo quiz</time></p>
+    <p class="game-date flex jcsb">
+      <button class="simple-button" id="previous-game">&larr; Previous</button>
+      <time id="game-date">Daily logo quiz</time>
+      <button class="simple-button" id="next-game">Next &rarr;</button>
+    </p>
     <div id="game-container" data-game-url="/api/game" aria-busy="true">
       <p id="game-status" role="status">Loading game...</p>
 
