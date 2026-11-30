@@ -171,6 +171,10 @@ async function initializeLogoGame() {
   function finish() {
     if (!playing) return;
     playing = false;
+    getById("previous-game").hidden = false;
+    getById("next-game").hidden = false;
+    getById("game-date").style.width = "auto";
+    getById("game-date").style.textAlign = "center";
     clearInterval(interval);
     getById("play-screen").hidden = true;
     getById("result-screen").hidden = false;
@@ -216,6 +220,10 @@ async function initializeLogoGame() {
     current = 0;
     deadline = Date.now() + duration * 1000;
     playing = true;
+    getById("previous-game").hidden = true;
+    getById("next-game").hidden = true;
+    getById("game-date").style.width = "100%";
+    getById("game-date").style.textAlign = "center";
     getById("start-screen").hidden = true;
     getById("play-screen").hidden = false;
     updateClock();
