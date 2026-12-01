@@ -36,8 +36,9 @@ async function initializeLogoGame() {
 
   /** Convert a game object or collection into the quiz's internal data shape. */
   function readGame(response) {
+    console.log(response);
     const fields = (response.items ? response.items[0] : response);
-    // console.log(response);
+    const id = response.id;
     // if (!fields || !Array.isArray(fields.logos) || fields.logos.length !== 4) {
     //   throw new Error("The game response must contain exactly four resolved logo entries.");
     // }
@@ -77,6 +78,7 @@ async function initializeLogoGame() {
     });
 
     return { 
+      id,
       date, 
       theme: fields.gameTheme, 
       logos 
@@ -299,9 +301,10 @@ async function initializeLogoGame() {
     }
   });
 
+  
   // next and previous game function
-  async function changeGame(date, previous = false) {
-    const result = await fetch(`${container.dataset.gameUrl}?date=${date}&previous=${previous}`);
+  async function changeGame(id, date, previous = false) {
+    const result = await fetch(`${container.dataset.gameUrl}?id=${id}&date=${date}&previous=${previous}`);
     const response = await result.json();
     game = readGame(response);
     getById("game-date").dateTime = game.date;
@@ -314,25 +317,21 @@ async function initializeLogoGame() {
 
   // next and previous game buttons
   getById("previous-game").addEventListener("click", async () => {
-    const gameDate = getById("game-date").dateTime;
-    const previousDate = new Date(gameDate);
-    previousDate.setDate(previousDate.getDate() - 1);
-    changeGame(previousDate.toISOString().slice(0, 10), true);
+    console.log('prev game', game.id, game.date);
+    await changeGame(game.id, game.date, true);
   });
 
   getById("next-game").addEventListener("click", async () => {
-    const gameDate = getById("game-date").dateTime;
-    const nextDate = new Date(gameDate);
-    nextDate.setDate(nextDate.getDate() + 1);
-    changeGame(nextDate.toISOString().slice(0, 10), false);
+    console.log('next game', game.id, game.date);
+    await changeGame(game.id, game.date, false);
   });
-
 
   try {
     const result = await fetch(container.dataset.gameUrl);
     const response = await result.json();
     // console.log(response);
     game = readGame(response);
+    console.log({game})
     getById("game-date").dateTime = game.date;
     getById("game-date").textContent = new Date(game.date).toLocaleDateString(undefined, {
       year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
