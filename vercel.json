@@ -11,22 +11,5 @@
           "src": "/(.*)",
           "dest": "/"
       }
-  ],
-  "rewrites": [
-    {
-      "source": "/img/:path*",
-      "destination": "https://ctfassets.net/img/:path*"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/img/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
-    }
   ]
 }
