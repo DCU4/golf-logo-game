@@ -53,7 +53,7 @@ async function getTodaysGame() {
 // API endpoint to fetch game data, either by today's date or a specific date query parameter
 // Currently onlt supports fetching by exact date and optionally the previous game
 async function getGameByDate(gameDate, previous = false) {
-  console.log(`Fetching game by date: ${gameDate}, previous: ${previous}`);
+  // console.log(`Fetching game by date: ${gameDate}, previous: ${previous}`);
   const entries = await client.getEntries({ 
     content_type: 'game',
     'fields.gameDate[gte]': gameDate,
@@ -90,12 +90,16 @@ app.get('/', async (req, res) => {
   res.send('working :)');
 });
 
+app.get('/golf-logo-game', async (req, res) => {
+  res.sendFile('public/index.html', { root: __dirname });
+});
+
 app.get('/api/game', async (req, res) => {
   // if query parameter 'date' is provided, get the game by that date
   const gameDate = req.query.date;
   const isPrevious = req.query.previous === 'true';
   const gameData = gameDate ? await getGameByDate(gameDate, isPrevious) : await getTodaysGame();
-  console.log(`Fetched game data:`, gameData);
+  // console.log(`Fetched game data:`, gameData);
   const allFields = gameData.map(item => item.fields);
   res.json({items: allFields});
 });
