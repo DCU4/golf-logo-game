@@ -6,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
   <script src="main.js" defer></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TBZXTSRH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -24,7 +30,7 @@
       </div>
       <hr>
     </header>
-    <p class="game-date flex jcsb">
+    <p class="game-date">
       <button class="simple-button" id="previous-game">&larr; Previous</button>
       <time id="game-date">Daily logo quiz</time>
       <button class="simple-button" id="next-game">Next &rarr;</button>

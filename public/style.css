@@ -196,6 +196,9 @@ body.game-page {
 
   .game-date {
     margin-bottom: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
   }
 
   #game-container {
@@ -234,6 +237,7 @@ body.game-page {
       cursor: pointer;
       font-style: italic;
       font-weight: 300;
+      font-size: .75rem;
       font-family: 'PT Sans', sans-serif;
     }
   }

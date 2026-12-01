@@ -275,10 +275,17 @@ async function initializeLogoGame() {
     const score = correct.filter(Boolean).length;
     const text = [
       `Golf Logo Game - ${game.date}`,
+      ``,
       `${score}/${correct.length} correct`,
       // Preserve question order in the shareable green/red result markers.
-      correct.map(answer => answer ? "\u{1f7e9}" : "\u{1f7e5}").join(""),
-      `Time remaining: ${formatTime(remaining)}`
+      correct.map(answer => answer
+        ? "![🟩](https://fonts.gstatic.com/s/e/notoemoji/17.0/1f7e9/72.png)"
+        : "![🟥](https://fonts.gstatic.com/s/e/notoemoji/17.0/1f7e5/72.png)"
+      ).join(""),
+      `Time remaining: ${formatTime(remaining)}`,
+      ``,
+      `Can you beat me?`,
+      `[funnelpin.com/golf-logo-game](http://funnelpin.com/golf-logo-game)`
     ].join("\n");
     getById("share-text").value = text;
     getById("share-status").textContent = "";
