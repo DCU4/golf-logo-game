@@ -222,6 +222,7 @@ async function initializeLogoGame() {
     current = 0;
     deadline = Date.now() + duration * 1000;
     playing = true;
+    getById("result-screen").hidden = true;
     getById("previous-game").hidden = true;
     getById("next-game").hidden = true;
     getById("game-date").style.width = "100%";
@@ -313,6 +314,7 @@ async function initializeLogoGame() {
     });
     getById("game-status").hidden = true;
     getById("start-screen").hidden = false;
+    getById("result-screen").hidden = true;
   }
 
   // next and previous game buttons
@@ -338,6 +340,7 @@ async function initializeLogoGame() {
     });
     getById("game-status").hidden = true;
     getById("start-screen").hidden = false;
+    
   } catch (error) {
     console.error("Could not load logo game:", error);
     getById("game-status").textContent = `Unable to load the game. ${error.message}`;
