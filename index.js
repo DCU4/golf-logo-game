@@ -69,7 +69,9 @@ async function getCustomEntries(entry = '', value = '', id = '') {
 }
 
 app.get('/', async (req, res) => {
-  res.send('working :)');
+  // res.send('working :)');
+  // redirect to /golf-logo-game
+  res.redirect('/golf-logo-game');
 });
 
 app.get('/golf-logo-game', async (req, res) => {
