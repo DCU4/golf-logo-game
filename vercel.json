@@ -11,5 +11,16 @@
           "src": "/(.*)",
           "dest": "/"
       }
+  ],
+  "headers": [
+    {
+      "source": "/golf-logo-game",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }
