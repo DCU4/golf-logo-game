@@ -277,15 +277,12 @@ async function initializeLogoGame() {
       `Golf Logo Game - ${game.date}`,
       ``,
       `${score}/${correct.length} correct`,
-      // Preserve question order in the shareable green/red result markers.
-      correct.map(answer => answer
-        ? "![🟩](https://fonts.gstatic.com/s/e/notoemoji/17.0/1f7e9/72.png)"
-        : "![🟥](https://fonts.gstatic.com/s/e/notoemoji/17.0/1f7e5/72.png)"
-      ).join(""),
+      // Preserve question order and use plain emoji for broad sharing support.
+      correct.map(answer => answer ? "🟩" : "🟥").join(""),
       `Time remaining: ${formatTime(remaining)}`,
       ``,
       `Can you beat me?`,
-      `[funnelpin.com/golf-logo-game](http://funnelpin.com/golf-logo-game)`
+      `https://funnelpin.com/golf-logo-game`
     ].join("\n");
     getById("share-text").value = text;
     getById("share-status").textContent = "";
