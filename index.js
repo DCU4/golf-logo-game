@@ -77,20 +77,27 @@ async function getCustomEntries(entry = '', value = '', id = '') {
 }
 
 app.get('/', async (req, res) => {
-  res.redirect('/golf-logo-game');
+  // redirect to the most recent game
+  const mostRecentGame = await getMostRecentGame();
+  const mostRecentGameDate = mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : '';
+  res.redirect(`/golf-logo-game/${mostRecentGameDate}`);
 });
 
 app.get('/golf-logo-game', async (req, res) => {
   // res.sendFile('public/index.html', { root: __dirname });
   // get previous and next game dates for navigation
+  // const mostRecentGame = await getMostRecentGame();
+  // const previousGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, true) : [];
+  // const nextGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, false) : [];
+  // res.render('index', {
+  //   gameDate: mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : null,
+  //   previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
+  //   nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
+  // });
+  // redirect to the most recent game
   const mostRecentGame = await getMostRecentGame();
-  const previousGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, true) : [];
-  const nextGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, false) : [];
-  res.render('index', {
-    gameDate: mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : null,
-    previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
-    nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
-  });
+  const mostRecentGameDate = mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : '';
+  res.redirect(`/golf-logo-game/${mostRecentGameDate}`);
 });
 
 app.get('/api/game', async (req, res) => {
