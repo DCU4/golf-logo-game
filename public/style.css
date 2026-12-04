@@ -157,6 +157,11 @@ hr {
   font-weight: 500;
 }
 
+[data-next-game-date=""],
+[data-previous-game-date=""]  {
+  display: none;
+}
+
 
 /* game page styles */
 body.game-page {
