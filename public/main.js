@@ -161,7 +161,8 @@ async function initializeLogoGame() {
     window.dataLayer.push({
       event: 'game_completed',
       score: Number(score),
-      total: Number(total)
+      total: Number(total),
+      date: game.date
     });
 
     return `${score} out of ${total}`;
@@ -329,28 +330,28 @@ async function initializeLogoGame() {
   }
 
   // next and previous game buttons
-  // getById("previous-game").addEventListener("click", async () => {
-  //   console.log('prev game', game.id, game.date);
-  //   await changeGame(game.id, game.date, true);
-  // });
-
-  // getById("next-game").addEventListener("click", async () => {
-  //   console.log('next game', game.id, game.date);
-  //   await changeGame(game.id, game.date, false);
-  // });
-
-  // next and previous game navigation to URL /golf-logo-game/YYYY-MM-DD
   getById("previous-game").addEventListener("click", async () => {
-    const previousDate = new Date(game.date);
-    previousDate.setDate(previousDate.getDate() - 1);
-    window.location.href = `/golf-logo-game/${previousDate.toISOString().split('T')[0]}`;
+    console.log('prev game', game.id, game.date);
+    await changeGame(game.id, game.date, true);
   });
 
   getById("next-game").addEventListener("click", async () => {
-    const nextDate = new Date(game.date);
-    nextDate.setDate(nextDate.getDate() + 1);
-    window.location.href = `/golf-logo-game/${nextDate.toISOString().split('T')[0]}`;
+    console.log('next game', game.id, game.date);
+    await changeGame(game.id, game.date, false);
   });
+
+  // next and previous game navigation to URL /golf-logo-game/YYYY-MM-DD
+  // getById("previous-game").addEventListener("click", async () => {
+  //   const previousDate = new Date(game.date);
+  //   previousDate.setDate(previousDate.getDate() - 1);
+  //   window.location.href = `/golf-logo-game/${previousDate.toISOString().split('T')[0]}`;
+  // });
+
+  // getById("next-game").addEventListener("click", async () => {
+  //   const nextDate = new Date(game.date);
+  //   nextDate.setDate(nextDate.getDate() + 1);
+  //   window.location.href = `/golf-logo-game/${nextDate.toISOString().split('T')[0]}`;
+  // });
 
   try {
     // if body[data-game-date] exists, use it to fetch the specific game
