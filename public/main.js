@@ -157,6 +157,12 @@ async function initializeLogoGame() {
     // if (score === total - 2) return "BACK TO THE CLUBHOUSE: 2 out of 4";
     // if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
     // if (score === 0) return "0 out of 4";
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'game_completed',
+      score: Number(score)
+    });
+
     return `${score} out of ${total}`;
   }
 
