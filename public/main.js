@@ -160,7 +160,8 @@ async function initializeLogoGame() {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
       event: 'game_completed',
-      score: Number(score)
+      score: Number(score),
+      total: Number(total)
     });
 
     return `${score} out of ${total}`;
