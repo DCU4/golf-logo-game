@@ -82,7 +82,7 @@ app.get('/', async (req, res) => {
 
 app.get('/golf-logo-game', async (req, res) => {
   // res.sendFile('public/index.html', { root: __dirname });
-  res.render('index', {gameDate: null});
+  res.render('index', {gameDate: null, previousGameDate: '', nextGameDate: ''});
 });
 
 app.get('/api/game', async (req, res) => {
