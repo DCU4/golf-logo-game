@@ -330,15 +330,15 @@ async function initializeLogoGame() {
   }
 
   // next and previous game buttons
-  getById("previous-game").addEventListener("click", async () => {
-    console.log('prev game', game.id, game.date);
-    await changeGame(game.id, game.date, true);
-  });
+  // getById("previous-game").addEventListener("click", async () => {
+  //   console.log('prev game', game.id, game.date);
+  //   await changeGame(game.id, game.date, true);
+  // });
 
-  getById("next-game").addEventListener("click", async () => {
-    console.log('next game', game.id, game.date);
-    await changeGame(game.id, game.date, false);
-  });
+  // getById("next-game").addEventListener("click", async () => {
+  //   console.log('next game', game.id, game.date);
+  //   await changeGame(game.id, game.date, false);
+  // });
 
   // next and previous game navigation to URL /golf-logo-game/YYYY-MM-DD
   // get URL to naviate to from data-attr-previous-game-id and data-next-game-id
@@ -349,6 +349,8 @@ async function initializeLogoGame() {
     const previousGameDate = getById("previous-game").dataset.previousGameDate;
     if (previousGameDate) {
       window.location.href = `/golf-logo-game/${previousGameDate}`;
+    } else {
+      // get late
     }
   });
 

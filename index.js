@@ -82,7 +82,15 @@ app.get('/', async (req, res) => {
 
 app.get('/golf-logo-game', async (req, res) => {
   // res.sendFile('public/index.html', { root: __dirname });
-  res.render('index', {gameDate: null, previousGameDate: '', nextGameDate: ''});
+  // get previous and next game dates for navigation
+  const mostRecentGame = await getMostRecentGame();
+  const previousGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, true) : [];
+  const nextGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, false) : [];
+  res.render('index', {
+    gameDate: mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : null,
+    previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
+    nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
+  });
 });
 
 app.get('/api/game', async (req, res) => {
