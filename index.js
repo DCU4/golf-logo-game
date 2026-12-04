@@ -17,12 +17,12 @@ const client = contentful.createClient({
 });
 
 
-// app.use(express.static(__dirname + '/views')); // html
+app.use(express.static(__dirname + '/views')); // html
 app.use(express.static(__dirname + '/public')); // js, css, images
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
-// app.set('view engine', 'ejs')
+app.set('view engine', 'ejs');
 
 
 async function getAllGames() {
@@ -57,6 +57,14 @@ async function getNextGame(id, gameDate, previous=false) {
   return entries.items;
 }
 
+async function getGameByDate(gameDate) {
+  const entries = await client.getEntries({
+    content_type: 'game',
+    'fields.gameDate': gameDate,
+    limit: 1
+  });
+  return entries.items;
+} 
 
 async function getCustomEntries(entry = '', value = '', id = '') {
   let values = '';
@@ -69,20 +77,27 @@ async function getCustomEntries(entry = '', value = '', id = '') {
 }
 
 app.get('/', async (req, res) => {
-  // res.send('working :)');
-  // redirect to /golf-logo-game
   res.redirect('/golf-logo-game');
 });
 
 app.get('/golf-logo-game', async (req, res) => {
-  res.sendFile('public/index.html', { root: __dirname });
+  // res.sendFile('public/index.html', { root: __dirname });
+  res.render('index', {gameDate: null});
 });
 
 app.get('/api/game', async (req, res) => {
   const isPrevious = req.query.previous === 'true';
   const gameDate = req.query.date || '';
   const id = req.query.id || '';
-  const gameData = id ? await getNextGame(id, gameDate, isPrevious) : await getMostRecentGame();
+
+  let gameData;
+  if (id) {
+    gameData = await getNextGame(id, gameDate, isPrevious);
+  } else if (gameDate) {
+    gameData = await getGameByDate(gameDate);
+  } else {
+    gameData = await getMostRecentGame();
+  }
   
   // console.log(`Fetched game data:`, gameData);
   const allFields = gameData.map(item => item.fields);
@@ -92,6 +107,22 @@ app.get('/api/game', async (req, res) => {
 
   res.json({items: allFields, id: gameData[0].sys.id});
 });
+
+
+// archive pages
+getAllGames()
+.then(data => {
+  data.forEach(game => {
+    let slug = game.fields.gameDate;
+    console.log(`Creating route for game: ${slug}`);
+
+    app.get(`/golf-logo-game/${slug}`, (req, res) => {
+      res.render('index', {gameDate: slug});
+    });
+  });
+})
+.catch(err => console.log({"getAllGames()": err}));
+
 
 
 

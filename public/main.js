@@ -322,18 +322,33 @@ async function initializeLogoGame() {
   }
 
   // next and previous game buttons
+  // getById("previous-game").addEventListener("click", async () => {
+  //   console.log('prev game', game.id, game.date);
+  //   await changeGame(game.id, game.date, true);
+  // });
+
+  // getById("next-game").addEventListener("click", async () => {
+  //   console.log('next game', game.id, game.date);
+  //   await changeGame(game.id, game.date, false);
+  // });
+
+  // next and previous game navigation to URL /golf-logo-game/YYYY-MM-DD
   getById("previous-game").addEventListener("click", async () => {
-    console.log('prev game', game.id, game.date);
-    await changeGame(game.id, game.date, true);
+    const previousDate = new Date(game.date);
+    previousDate.setDate(previousDate.getDate() - 1);
+    window.location.href = `/golf-logo-game/${previousDate.toISOString().split('T')[0]}`;
   });
 
   getById("next-game").addEventListener("click", async () => {
-    console.log('next game', game.id, game.date);
-    await changeGame(game.id, game.date, false);
+    const nextDate = new Date(game.date);
+    nextDate.setDate(nextDate.getDate() + 1);
+    window.location.href = `/golf-logo-game/${nextDate.toISOString().split('T')[0]}`;
   });
 
   try {
-    const result = await fetch(container.dataset.gameUrl);
+    // if body[data-game-date] exists, use it to fetch the specific game
+    const gameDate = document.body.dataset.gameDate || '';
+    const result = await fetch(`${container.dataset.gameUrl}?date=${gameDate}`);
     const response = await result.json();
     // console.log(response);
     game = readGame(response);

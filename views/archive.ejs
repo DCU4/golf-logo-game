@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play the Golf Logo Game - identify golf logos in a fun daily quiz!">
+  <link rel="icon" href="img/funnel-pin-logo.png" type="image/png">
+  <meta name="robots" content="noimageindex">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TBZXTSRH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <title>Golf Logo Game</title>
+</head>
+
+<body class="game-page" data-game-date="<%= gameDate %>">
+  <main class="game-shell">
+    <header>
+      <div class="flex jcsb">
+        <a href="/" class="logo-link">
+          <img src="img/funnel-pin-logo.png" alt="Funnelpin Logo">
+        </a>
+        <h1 class="title">archiveGolf Logo Game</h1>
+      </div>
+      <hr>
+    </header>
+    <p class="game-date">
+      <button class="simple-button" id="previous-game">&larr; Previous</button>
+      <time id="game-date">Daily logo quiz</time>
+      <button class="simple-button" id="next-game">Next &rarr;</button>
+    </p>
+    <div id="game-container" data-game-url="/api/game" aria-busy="true">
+      <p id="game-status" role="status">Loading game...</p>
+
+      <section id="start-screen" aria-labelledby="start-title" hidden>
+        <h1 class="title">Golf Logo Game</h1>
+        <h2 id="start-title" class="title"><strong>Four</strong> golf logos. <br /> <strong>Two</strong> minutes.</h2>
+        <p>Name each logo. <br />
+          Correct answers advance automatically. <br />
+          Skip a logo and come back while time remains.
+        </p>
+        <button id="start-button" type="button">Start &rarr;</button>
+        <!-- TODO: <button id="past-games">Past Games</button> -->
+      </section>
+
+      <section id="play-screen" aria-label="Logo quiz" hidden>
+        <div class="game-toolbar">
+          <p id="question-label"></p>
+          <p class="game-clock">Time remaining <span id="game-clock" role="timer" aria-live="off">2:00</span></p>
+        </div>
+        <div class="logo-frame">
+          <img id="question-logo" alt="Mystery golf logo">
+        </div>
+        <label for="answer-input" hidden>Name the logo</label>
+        <input id="answer-input" type="text" autocomplete="off" spellcheck="false" maxlength="200">
+        <p id="logo-error" role="alert" hidden></p>
+        <div id="game-progress" class="game-progress" role="group" aria-label="Questions"></div>
+        <div class="game-actions">
+          <button id="skip-button" type="button">Skip &rarr;</button>
+          <button id="give-up-button" class="secondary-button give-up-button" type="button">Give up</button>
+        </div>
+        <p id="answer-status" class="sr-only" role="status"></p>
+      </section>
+
+
+      <section id="result-screen" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" class="title" tabindex="-1"></h2>
+
+        <p>
+          <span><i>Time remaining: </i> </span>
+          <strong id="result-time"></strong>
+        </p>
+        <p>
+          <span><i>The theme: </i> </span>
+          <strong id="game-connection"></strong>
+        </p>
+
+        <ul id="game-recap" class="game-recap">
+
+        </ul>
+        <button id="share-button" type="button">Share results</button>
+        <p id="share-status" role="status"></p>
+        <label id="share-label" for="share-text" hidden>Copy your results</label>
+        <textarea id="share-text" readonly hidden></textarea>
+      </section>
+
+    </div>
+    <noscript>This game requires JavaScript to play.</noscript>
+  </main>
+</body>
+
+</html>
