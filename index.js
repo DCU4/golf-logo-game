@@ -124,30 +124,32 @@ app.get('/api/game', async (req, res) => {
 });
 
 
-// archive pages
-getAllGames()
-.then(data => {
-  data.forEach(async game => {
-    let slug = game.fields.gameDate;
-    console.log(`Creating route for game: ${slug}`);
-
-    // get before and after games for navigation
-    const previousGame = await getNextGame(game.sys.id, game.fields.gameDate, true);
-    const nextGame = await getNextGame(game.sys.id, game.fields.gameDate, false);
-
-    app.get(`/golf-logo-game/${slug}`, (req, res) => {
-      res.render('index', {
-        gameDate: slug,
-        previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
-        nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
-      });
+// archive pages: resolved per request so new games work without a restart
+app.get('/golf-logo-game/:date', async (req, res, next) => {
+  try {
+    const slug = req.params.date;
+    const games = await getGameByDate(slug);
+    if (games.length === 0) {
+      // actually, redirect to the most recent game if no game is found
+      const mostRecentGame = await getMostRecentGame();
+      const mostRecentGameDate = mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : '';
+      return res.redirect(`/golf-logo-game/${mostRecentGameDate}`);
+      // return res.status(404).send('Game not found');
+    }
+    const game = games[0];
+    const [previousGame, nextGame] = await Promise.all([
+      getNextGame(game.sys.id, slug, true),
+      getNextGame(game.sys.id, slug, false)
+    ]);
+    res.render('index', {
+      gameDate: slug,
+      previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
+      nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
     });
-  });
-})
-.catch(err => console.log({"getAllGames()": err}));
-
-
-
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.listen(process.env.PORT || 8081, () => {
   console.log('connected to serverrrr');
