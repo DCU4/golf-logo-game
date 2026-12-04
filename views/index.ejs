@@ -34,9 +34,9 @@
       <hr>
     </header>
     <p class="game-date">
-      <button class="simple-button" id="previous-game">&larr; Previous</button>
+      <button class="simple-button" id="previous-game" data-previous-game-date="<%= previousGameDate %>">&larr; Previous</button>
       <time id="game-date">Daily logo quiz</time>
-      <button class="simple-button" id="next-game">Next &rarr;</button>
+      <button class="simple-button" id="next-game" data-next-game-date="<%= nextGameDate %>">Next &rarr;</button>
     </p>
     <div id="game-container" data-game-url="/api/game" aria-busy="true">
       <p id="game-status" role="status">Loading game...</p>

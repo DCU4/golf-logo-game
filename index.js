@@ -112,12 +112,20 @@ app.get('/api/game', async (req, res) => {
 // archive pages
 getAllGames()
 .then(data => {
-  data.forEach(game => {
+  data.forEach(async game => {
     let slug = game.fields.gameDate;
     console.log(`Creating route for game: ${slug}`);
 
+    // get before and after games for navigation
+    const previousGame = await getNextGame(game.sys.id, game.fields.gameDate, true);
+    const nextGame = await getNextGame(game.sys.id, game.fields.gameDate, false);
+
     app.get(`/golf-logo-game/${slug}`, (req, res) => {
-      res.render('index', {gameDate: slug});
+      res.render('index', {
+        gameDate: slug,
+        previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
+        nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
+      });
     });
   });
 })

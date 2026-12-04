@@ -341,17 +341,24 @@ async function initializeLogoGame() {
   });
 
   // next and previous game navigation to URL /golf-logo-game/YYYY-MM-DD
-  // getById("previous-game").addEventListener("click", async () => {
-  //   const previousDate = new Date(game.date);
-  //   previousDate.setDate(previousDate.getDate() - 1);
-  //   window.location.href = `/golf-logo-game/${previousDate.toISOString().split('T')[0]}`;
-  // });
+  // get URL to naviate to from data-attr-previous-game-id and data-next-game-id
 
-  // getById("next-game").addEventListener("click", async () => {
-  //   const nextDate = new Date(game.date);
-  //   nextDate.setDate(nextDate.getDate() + 1);
-  //   window.location.href = `/golf-logo-game/${nextDate.toISOString().split('T')[0]}`;
-  // });
+  getById("previous-game").addEventListener("click", async () => {
+    // const previousDate = new Date(game.date);
+    // previousDate.setDate(previousDate.getDate() - 1);
+    const previousGameDate = getById("previous-game").dataset.previousGameDate;
+    if (previousGameDate) {
+      window.location.href = `/golf-logo-game/${previousGameDate}`;
+    }
+  });
+
+  getById("next-game").addEventListener("click", async () => {
+    const nextGameDate = getById("next-game").dataset.nextGameDate;
+    if (nextGameDate) {
+      window.location.href = `/golf-logo-game/${nextGameDate}`;
+    }
+  });
+  
 
   try {
     // if body[data-game-date] exists, use it to fetch the specific game
