@@ -42,7 +42,7 @@ async function getMostRecentGame() {
   return recentEntries.items;
 }
 
-// need function to query for previous or next game
+// function to query for previous or next game
 async function getNextGame(id, gameDate, previous=false) {
   const order = previous ? '-fields.gameDate' : 'fields.gameDate';
   // console.log(`Fetching next game with id: ${id}, gameDate: ${gameDate}, previous: ${previous}`);
@@ -76,6 +76,7 @@ async function getCustomEntries(entry = '', value = '', id = '') {
   return entries.items
 }
 
+
 app.get('/', async (req, res) => {
   // redirect to the most recent game
   const mostRecentGame = await getMostRecentGame();
@@ -84,16 +85,6 @@ app.get('/', async (req, res) => {
 });
 
 app.get('/golf-logo-game', async (req, res) => {
-  // res.sendFile('public/index.html', { root: __dirname });
-  // get previous and next game dates for navigation
-  // const mostRecentGame = await getMostRecentGame();
-  // const previousGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, true) : [];
-  // const nextGame = mostRecentGame.length > 0 ? await getNextGame(mostRecentGame[0].sys.id, mostRecentGame[0].fields.gameDate, false) : [];
-  // res.render('index', {
-  //   gameDate: mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : null,
-  //   previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
-  //   nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
-  // });
   // redirect to the most recent game
   const mostRecentGame = await getMostRecentGame();
   const mostRecentGameDate = mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : '';
@@ -120,31 +111,40 @@ app.get('/api/game', async (req, res) => {
     return res.status(404).json({ error: 'Game not found' });
   }
 
-  res.json({items: allFields, id: gameData[0].sys.id});
+  res.json({
+    items: allFields,
+    id: gameData[0].sys.id
+  });
 });
 
 
-// archive pages: resolved per request so new games work without a restart
+// archive pages
 app.get('/golf-logo-game/:date', async (req, res, next) => {
   try {
     const slug = req.params.date;
     const games = await getGameByDate(slug);
     if (games.length === 0) {
-      // actually, redirect to the most recent game if no game is found
+      // redirect to the most recent game if no game is found
       const mostRecentGame = await getMostRecentGame();
       const mostRecentGameDate = mostRecentGame.length > 0 ? mostRecentGame[0].fields.gameDate : '';
       return res.redirect(`/golf-logo-game/${mostRecentGameDate}`);
-      // return res.status(404).send('Game not found');
     }
+
     const game = games[0];
     const [previousGame, nextGame] = await Promise.all([
       getNextGame(game.sys.id, slug, true),
       getNextGame(game.sys.id, slug, false)
     ]);
+
+    // get page data
+    // 5OLmTAnLoOwmFsnfUhUPyO == pageSettings entry ID in Contentful
+    const pageData = await getCustomEntries('pageSettings', 'title, description, introMessage, seoLogo', '5OLmTAnLoOwmFsnfUhUPyO');
+    
     res.render('index', {
       gameDate: slug,
       previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
-      nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : ''
+      nextGameDate: nextGame.length > 0 ? nextGame[0].fields.gameDate : '',
+      pageData: pageData.length > 0 ? pageData[0] : null
     });
   } catch (err) {
     next(err);

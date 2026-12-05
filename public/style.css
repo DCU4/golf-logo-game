@@ -338,6 +338,10 @@ body.game-page {
       font-size: 1.25rem;
       line-height: 1.5;
     }
+
+    .intro-message {
+      white-space: pre-line;
+    }
   }
 
   .game-progress {

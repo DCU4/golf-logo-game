@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Test your golf logo knowledge with the Golf Logo Game from Funnel Pin. New quizzes every Monday, Wednesday, and Friday.">
+  <meta name="description" content="<%= (pageData && pageData.fields.description) || 'Test your golf logo knowledge with the Golf Logo Game from Funnel Pin. New quizzes every Monday, Wednesday, and Friday.' %>">
+  <meta property="og:image" content="<%= (pageData && pageData.fields.seoLogo.fields.file.url) || '/img/funnel-pin-logo.png' %>">
+  <meta property="og:title" content="<%= (pageData && pageData.fields.title) || 'Golf Logo Game' %>">
+  <meta property="og:description" content="<%= (pageData && pageData.fields.description) || 'Test your golf logo knowledge with the Golf Logo Game from Funnel Pin. New quizzes every Monday, Wednesday, and Friday.' %>">
   <link rel="icon" href="/img/funnel-pin-logo.png" type="image/png">
   <meta name="robots" content="noimageindex">
   <link rel="stylesheet" href="/style.css">
@@ -19,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-  <title>Golf Logo Game</title>
+  <title><%= (pageData && pageData.fields.title) || 'Golf Logo Game' %></title>
 </head>
 
 <body class="game-page"<% if (gameDate) { %> data-game-date="<%= gameDate %>"<% } %>>
@@ -27,7 +30,7 @@
     <header>
       <div class="flex jcsb">
         <a href="/" class="logo-link">
-          <img src="/img/funnel-pin-logo.png" alt="Funnelpin Logo">
+          <img src="<%= (pageData && pageData.fields.seoLogo.fields.file.url) || '/img/funnel-pin-logo.png' %>" alt="Funnelpin Logo">
         </a>
         <h1 class="title">Golf Logo Game</h1>
       </div>
@@ -44,10 +47,16 @@
       <section id="start-screen" aria-labelledby="start-title" hidden>
         <h1 class="title">Golf Logo Game</h1>
         <h2 id="start-title" class="title"><strong>Four</strong> golf logos. <br /> <strong>Two</strong> minutes.</h2>
-        <p>Name each logo. <br />
-          Correct answers advance automatically. <br />
-          Skip a logo and come back while time remains.
-        </p>
+
+        <% if (pageData && pageData.fields.introMessage) { %>
+          <p class="intro-message"><%= pageData.fields.introMessage %></p>
+        <% } else { %>
+          <p>Name each logo. <br />
+            Correct answers advance automatically. <br />
+            Skip a logo and come back while time remains.
+          </p>
+        <% } %>
+
         <button id="start-button" type="button">Start &rarr;</button>
         <!-- TODO: <button id="past-games">Past Games</button> -->
       </section>
