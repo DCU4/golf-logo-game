@@ -154,6 +154,14 @@ async function initializeLogoGame() {
   // Return a success message based on the score.
   function getSuccessMessage(score, total) {
     
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'game_completed',
+      score: Number(score),
+      total: Number(total),
+      date: game.date
+    });
+
     if (game.successMessage) {
       if (score === total) return game.successMessage;
     }
@@ -164,13 +172,6 @@ async function initializeLogoGame() {
     // if (score === total - 2) return "BACK TO THE CLUBHOUSE: 2 out of 4";
     // if (score === total - 3) return "PRACTICE ROUND: 1 out of 4";
     // if (score === 0) return "0 out of 4";
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      event: 'game_completed',
-      score: Number(score),
-      total: Number(total),
-      date: game.date
-    });
 
     return `${score} out of ${total}`;
   }
@@ -199,7 +200,6 @@ async function initializeLogoGame() {
 
     // extrapolate success messages into function with message changing based on score
     getById("result-title").textContent = getSuccessMessage(score, correct.length);
-   
     getById("result-time").textContent = `${formatTime(remaining)}`;
     getById("game-connection").textContent = game.theme;
     getById("game-recap").replaceChildren();
