@@ -155,6 +155,9 @@ hr {
   text-transform: uppercase;
   font-style: italic;
   font-weight: 500;
+  &.archive-title {
+    width: 100% !important;
+  }
 }
 
 [data-next-game-date=""],
@@ -223,9 +226,10 @@ body.game-page {
     font: inherit;
   }
 
-  button {
+  button,
+  .button {
     border: 2px solid var(--game-green);
-    border-radius: 2rem;
+    border-radius: 10px;
     background: var(--game-green);
     color: var(--game-yellow);
     text-transform: uppercase;
@@ -234,6 +238,7 @@ body.game-page {
     font-style: italic;
     font-weight: 600;
     font-family: 'PT Sans', sans-serif;
+    text-decoration: none;
 
     &.simple-button {
       border: none;
@@ -421,6 +426,15 @@ body.game-page {
     border-color: green;
     color: black;
   }
+
+  .archive-info-wrapper {
+    margin: 1.5rem 0;
+  }
+
+  .archive-list {
+    padding: 1rem;
+  }
+
 }
 
 /* helpers */

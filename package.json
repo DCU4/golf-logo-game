@@ -10,6 +10,7 @@
   "license": "ISC",
   "dependencies": {
     "contentful": "^11.12.10",
+    "contentful-management": "^12.21.1",
     "cors": "^2.8.5",
     "ejs": "^7.0.2",
     "express": "^4.17.1"

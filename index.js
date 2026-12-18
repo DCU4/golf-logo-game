@@ -10,10 +10,16 @@ if (fs.existsSync('./credentials.json')) {
 }
 const SPACE_ID = process.env.SPACE_ID ? process.env.SPACE_ID : credentials.SPACE_ID;
 const ACCESS_TOKEN = process.env.ACCESS_TOKEN ? process.env.ACCESS_TOKEN : credentials.ACCESS_TOKEN;
+const CONTENTFUL_MANAGEMENT_TOKEN = process.env.CONTENTFUL_MANAGEMENT_TOKEN ? process.env.CONTENTFUL_MANAGEMENT_TOKEN : credentials.CONTENTFUL_MANAGEMENT_TOKEN;
 
 const client = contentful.createClient({
   space: SPACE_ID,
   accessToken: ACCESS_TOKEN
+});
+
+const contentfulMgmt = require('contentful-management');
+const managementClient = contentfulMgmt.createClient({
+  accessToken: CONTENTFUL_MANAGEMENT_TOKEN,
 });
 
 
@@ -26,8 +32,9 @@ app.set('view engine', 'ejs');
 
 
 async function getAllGames() {
-  const entries = await client.getEntries({ 
-    content_type: 'game'
+  const entries = await client.getEntries({
+    content_type: 'game',
+    order: '-fields.gameDate',
   });
   return entries.items
 }
@@ -43,7 +50,7 @@ async function getMostRecentGame() {
 }
 
 // function to query for previous or next game
-async function getNextGame(id, gameDate, previous=false) {
+async function getNextGame(id, gameDate, previous = false) {
   const order = previous ? '-fields.gameDate' : 'fields.gameDate';
   // console.log(`Fetching next game with id: ${id}, gameDate: ${gameDate}, previous: ${previous}`);
   const entries = await client.getEntries({
@@ -64,17 +71,113 @@ async function getGameByDate(gameDate) {
     limit: 1
   });
   return entries.items;
-} 
+}
 
 async function getCustomEntries(entry = '', value = '', id = '') {
   let values = '';
   if (value != '') {
     const splitValues = value.split(', ');
-    values = 'fields.'+splitValues.join(',fields.');
+    values = 'fields.' + splitValues.join(',fields.');
   }
   const entries = await client.getEntries({ content_type: entry, select: values, 'sys.id': id })
   return entries.items
 }
+
+
+
+async function recordScore(entryId, newScore) {
+  const space = await managementClient.getSpace(SPACE_ID);
+  const environment = await space.getEnvironment('master');
+  const entry = await environment.getEntry(entryId);
+
+  const current = entry.fields.scoreData?.['en-US'] || { totalScore: 0, count: 0 };
+  const totalScore = current.totalScore + newScore;
+  const count = current.count + 1;
+  const average = Math.round((totalScore / count) * 10) / 10;
+
+  entry.fields.scoreData = {
+    'en-US': { totalScore, count, average },
+  };
+
+  const savedEntry = await entry.update();
+  await savedEntry.publish();
+
+
+  return { totalScore, count, average };
+}
+
+
+async function getAverageScoreByEntry(entryId) {
+  const entry = await client.getEntry(entryId);
+  const data = entry.fields.scoreData;
+
+  // Guard against division by zero before anyone has played
+  if (!data || !data.count) {
+    return 0;
+  }
+
+  const rawAverage = data.totalScore / data.count; // 36 / 4 = 9
+
+  // Round to 1 decimal place (e.g., 8.7)
+  return Math.round(rawAverage * 10) / 10;
+}
+
+
+function normalizeGameDate(dateStr) {
+  // const dateStr = '2026-12-20';
+  const [year, month, day] = dateStr.split('-').map(Number);
+
+  // Month is 0-indexed in JS Date (11 = December)
+  const date = new Date(year, month - 1, day);
+
+  const formatted = date.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  return formatted;
+}
+
+
+// might be needed later if more users
+// async function recordScoreWithRetry(entryId, newScore, maxRetries = 5) {
+//   const space = await managementClient.getSpace(process.env.CONTENTFUL_SPACE_ID);
+//   const environment = await space.getEnvironment('master');
+
+//   for (let attempt = 1; attempt <= maxRetries; attempt++) {
+//     try {
+//       // 1. Always fetch the freshest version on each attempt
+//       const entry = await environment.getEntry(entryId);
+//       const current = entry.fields.scoreData?.['en-US'] || { totalScore: 0, count: 0 };
+
+//       const totalScore = current.totalScore + newScore;
+//       const count = current.count + 1;
+//       const average = Math.round((totalScore / count) * 10) / 10;
+
+//       // 2. Attempt to update with this entry's sys.version
+//       entry.fields.scoreData = {
+//         'en-US': { totalScore, count, average },
+//       };
+
+//       const updatedEntry = await entry.update();
+//       await updatedEntry.publish();
+//       return { totalScore, count, average }; // Success
+//     } catch (error) {
+//       // Check for Contentful's 409 VersionMismatch error
+//       const isConflict = error.name === 'VersionMismatch' || error.status === 409;
+
+//       if (isConflict && attempt < maxRetries) {
+//         // Exponential backoff + jitter (e.g., 100ms, 200ms, 400ms...)
+//         const delay = 100 * Math.pow(2, attempt - 1) + Math.random() * 50;
+//         await new Promise((resolve) => setTimeout(resolve, delay));
+//         continue;
+//       }
+//       throw error;
+//     }
+//   }
+// }
+
 
 
 app.get('/', async (req, res) => {
@@ -104,7 +207,7 @@ app.get('/api/game', async (req, res) => {
   } else {
     gameData = await getMostRecentGame();
   }
-  
+
   // console.log(`Fetched game data:`, gameData);
   const allFields = gameData.map(item => item.fields);
   if (!gameData || gameData.length === 0) {
@@ -118,7 +221,7 @@ app.get('/api/game', async (req, res) => {
 });
 
 
-// archive pages
+// single archive pages
 app.get('/golf-logo-game/:date', async (req, res, next) => {
   try {
     const slug = req.params.date;
@@ -139,7 +242,7 @@ app.get('/golf-logo-game/:date', async (req, res, next) => {
     // get page data
     // 5OLmTAnLoOwmFsnfUhUPyO == pageSettings entry ID in Contentful
     const pageData = await getCustomEntries('pageSettings', 'title, description, introMessage, seoLogo', '5OLmTAnLoOwmFsnfUhUPyO');
-    
+
     res.render('index', {
       gameDate: slug,
       previousGameDate: previousGame.length > 0 ? previousGame[0].fields.gameDate : '',
@@ -150,6 +253,83 @@ app.get('/golf-logo-game/:date', async (req, res, next) => {
     next(err);
   }
 });
+
+
+// post reuqest to save score data
+app.post('/record-score', async (req, res) => {
+  try {
+    const { id, score } = req.body;
+    const { totalScore, count, average } = await recordScore(id, score);
+
+    res.json({ totalScore, count, average });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Failed to record score' });
+  }
+});
+
+// all games
+app.get('/golf-logo-game-archive', async (req, res) => {
+  // redirect to the most recent game
+  try {
+    const games = await getAllGames();
+    const obj = {};
+
+    // get unique months and years from games to organize archive by month
+    const uniqueMonths = new Set();
+    games.forEach(game => {
+      const { gameDate } = game.fields;
+      const [year, month] = gameDate.split('-');
+      const day = gameDate.split('-')[2];
+      const date = new Date(year, month - 1, day);
+      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
+      const monthYear = `${monthName} ${year}`;
+      uniqueMonths.add(monthYear);
+    });
+
+
+    uniqueMonths.forEach(monthYear => {
+      obj.date = monthYear;
+
+      const gamesFiltered = games.map((game, i) => {
+
+        // array to loop through number of months 
+          obj.date = monthYear; 
+          const [monthName, year] = monthYear.split(' ');
+          const gameMonthName = new Date(game.fields.gameDate).toLocaleDateString('en-US', { month: 'long' });
+          const gameYear = game.fields.gameDate.split('-')[0];
+
+          if (monthName === gameMonthName && year === gameYear) {
+            
+            return {
+              gameDate: game.fields.gameDate,
+              gameDateNormalized: normalizeGameDate(game.fields.gameDate),
+              link: `/golf-logo-game/${game.fields.gameDate}`,
+              averageScore: game.fields.gameData?.averageScore || 0
+            }
+          }
+
+      });
+
+      obj.game = gamesFiltered;
+
+    })
+
+    // date
+    // link (archvie date)
+    // average score
+    console.log(obj)
+    res.render('archive', {
+      games: obj
+    });
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Failed to find archive' });
+  }
+});
+
+
 
 app.listen(process.env.PORT || 8081, () => {
   console.log('connected to serverrrr');
