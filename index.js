@@ -271,39 +271,21 @@ app.post('/record-score', async (req, res) => {
 
 // all games
 app.get('/golf-logo-game-archive', async (req, res) => {
-  // redirect to the most recent game
+
   try {
     const games = await getAllGames();
-    // const obj = {};
-
-    // get unique months and years from games to organize archive by month
-    // const uniqueMonths = new Set();
-    // games.forEach(game => {
-    //   const { gameDate } = game.fields;
-    //   const [year, month] = gameDate.split('-');
-    //   const day = gameDate.split('-')[2];
-    //   const date = new Date(year, month - 1, day);
-    //   const monthName = date.toLocaleDateString('en-US', { month: 'long' });
-    //   const monthYear = `${monthName} ${year}`;
-    //   uniqueMonths.add(monthYear);
-    // });
-
-
     const gamesFiltered = games.map((game, i) => {
       return {
         gameDate: game.fields.gameDate,
         gameDateNormalized: normalizeGameDate(game.fields.gameDate),
         link: `/golf-logo-game/${game.fields.gameDate}`,
-        averageScore: game.fields.gameData?.averageScore || 0
+        averageScore: game.fields.gameData?.averageScore || '0.0'
       }
     });
 
     const sortedDesc = [...gamesFiltered].sort((a, b) => b.gameDate.localeCompare(a.gameDate));
     
     const gamesGrouped = Object.groupBy(sortedDesc, (item) => {
-      // const dat = item.game
-      // const year = item.gameDate.slice(0, 4);
-      // const month = item.gameDate.slice(5, 7);
       const [year, month, day] = item.gameDate.split('-');
       const date = new Date(year, month - 1, day);
       const monthName = date.toLocaleDateString('en-US', { month: 'long' });
@@ -311,10 +293,6 @@ app.get('/golf-logo-game-archive', async (req, res) => {
       return `${monthName} ${year}`;
     });
 
-
-    // date
-    // link (archvie date)
-    // average score
     console.log(gamesGrouped)
     res.render('archive', {
       games: gamesGrouped

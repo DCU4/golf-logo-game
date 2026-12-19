@@ -59,6 +59,7 @@ header {
   .logo-link {
     text-align: left;
     text-decoration: none;
+
     img {
       max-width: 80px;
       height: auto;
@@ -155,13 +156,14 @@ hr {
   text-transform: uppercase;
   font-style: italic;
   font-weight: 500;
+
   &.archive-title {
     width: 100% !important;
   }
 }
 
 [data-next-game-date=""],
-[data-previous-game-date=""]  {
+[data-previous-game-date=""] {
   display: none;
 }
 
@@ -207,6 +209,7 @@ body.game-page {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
     align-items: center;
+
     #game-date {
       grid-column: 2;
     }
@@ -260,6 +263,10 @@ body.game-page {
       background: var(--game-yellow);
       color: var(--game-green);
     }
+
+    &#start-button {
+      margin-bottom: 1rem;
+    }
   }
 
   button:hover {
@@ -278,11 +285,11 @@ body.game-page {
   }
 
 
-    .give-up-button {
-      border-color: var(--game-green);
-      color: var(--game-green);
-      background: var(--game-red);
-    }
+  .give-up-button {
+    border-color: var(--game-green);
+    color: var(--game-green);
+    background: var(--game-red);
+  }
 
   .game-toolbar,
   .game-actions {
@@ -298,7 +305,7 @@ body.game-page {
 
   #game-clock {
     background-color: var(--game-green);
-    border-radius: var(--game-border-radius);    
+    border-radius: var(--game-border-radius);
     padding: 5px 1rem;
     color: var(--game-yellow);
     font-weight: bold;
@@ -344,10 +351,12 @@ body.game-page {
 
   #start-screen {
     padding-top: 1rem;
+
     h1 {
       text-align: center;
       margin: 0 auto 1rem;
     }
+
     #start-title {
       font-size: 1.25rem;
       line-height: 1.5;
@@ -385,9 +394,7 @@ body.game-page {
     cursor: default;
   }
 
-  #result-screen {
-
-  }
+  #result-screen {}
 
   .game-recap {
     display: grid;
@@ -443,10 +450,17 @@ body.game-page {
   .archive-list {
     background-color: var(--game-white);
     border: 1px solid var(--game-black);
-      border-radius: 10px;
-      p {
-        margin: 0;
-      }
+    border-radius: 10px;
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: var(--game-black);
+      text-decoration: none;
+    }
+
     .archive-date-accordion-title {
       background-color: var(--game-green);
       color: var(--game-white);
@@ -455,10 +469,59 @@ body.game-page {
       border-radius: 8px;
       margin: 0;
     }
+
     .archive-single-game-wrapper {
       padding: 0.5rem;
       border-bottom: 1px solid var(--game-black);
     }
+  }
+
+  details {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    /* hides default marker in most browsers */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+    /* Safari/WebKit fallback */
+  }
+
+  summary::after {
+    content: "+";
+    font-weight: 400;
+    transition: transform 0.2s ease;
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  /* Style and animate the disclosed content */
+  details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 0.3s ease,
+      opacity 0.25s ease,
+      content-visibility 0.3s ease allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 
 
@@ -525,9 +588,11 @@ body.game-page {
 
 .flex {
   display: flex;
+
   &.jcsb {
     justify-content: space-between;
   }
+
   &.aic {
     align-items: center;
   }
