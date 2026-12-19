@@ -113,7 +113,7 @@ async function getAverageScoreByEntry(entryId) {
 
   // Guard against division by zero before anyone has played
   if (!data || !data.count) {
-    return 0;
+    return 0.0;
   }
 
   const rawAverage = data.totalScore / data.count; // 36 / 4 = 9
@@ -136,6 +136,7 @@ function normalizeGameDate(dateStr) {
     year: 'numeric',
   });
 
+  //
   return formatted;
 }
 
@@ -273,54 +274,50 @@ app.get('/golf-logo-game-archive', async (req, res) => {
   // redirect to the most recent game
   try {
     const games = await getAllGames();
-    const obj = {};
+    // const obj = {};
 
     // get unique months and years from games to organize archive by month
-    const uniqueMonths = new Set();
-    games.forEach(game => {
-      const { gameDate } = game.fields;
-      const [year, month] = gameDate.split('-');
-      const day = gameDate.split('-')[2];
-      const date = new Date(year, month - 1, day);
-      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
-      const monthYear = `${monthName} ${year}`;
-      uniqueMonths.add(monthYear);
+    // const uniqueMonths = new Set();
+    // games.forEach(game => {
+    //   const { gameDate } = game.fields;
+    //   const [year, month] = gameDate.split('-');
+    //   const day = gameDate.split('-')[2];
+    //   const date = new Date(year, month - 1, day);
+    //   const monthName = date.toLocaleDateString('en-US', { month: 'long' });
+    //   const monthYear = `${monthName} ${year}`;
+    //   uniqueMonths.add(monthYear);
+    // });
+
+
+    const gamesFiltered = games.map((game, i) => {
+      return {
+        gameDate: game.fields.gameDate,
+        gameDateNormalized: normalizeGameDate(game.fields.gameDate),
+        link: `/golf-logo-game/${game.fields.gameDate}`,
+        averageScore: game.fields.gameData?.averageScore || 0
+      }
     });
 
+    const sortedDesc = [...gamesFiltered].sort((a, b) => b.gameDate.localeCompare(a.gameDate));
+    
+    const gamesGrouped = Object.groupBy(sortedDesc, (item) => {
+      // const dat = item.game
+      // const year = item.gameDate.slice(0, 4);
+      // const month = item.gameDate.slice(5, 7);
+      const [year, month, day] = item.gameDate.split('-');
+      const date = new Date(year, month - 1, day);
+      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
 
-    uniqueMonths.forEach(monthYear => {
-      obj.date = monthYear;
+      return `${monthName} ${year}`;
+    });
 
-      const gamesFiltered = games.map((game, i) => {
-
-        // array to loop through number of months 
-          obj.date = monthYear; 
-          const [monthName, year] = monthYear.split(' ');
-          const gameMonthName = new Date(game.fields.gameDate).toLocaleDateString('en-US', { month: 'long' });
-          const gameYear = game.fields.gameDate.split('-')[0];
-
-          if (monthName === gameMonthName && year === gameYear) {
-            
-            return {
-              gameDate: game.fields.gameDate,
-              gameDateNormalized: normalizeGameDate(game.fields.gameDate),
-              link: `/golf-logo-game/${game.fields.gameDate}`,
-              averageScore: game.fields.gameData?.averageScore || 0
-            }
-          }
-
-      });
-
-      obj.game = gamesFiltered;
-
-    })
 
     // date
     // link (archvie date)
     // average score
-    console.log(obj)
+    console.log(gamesGrouped)
     res.render('archive', {
-      games: obj
+      games: gamesGrouped
     });
 
   } catch (e) {

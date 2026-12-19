@@ -253,11 +253,20 @@ body.game-page {
       font-size: .75rem;
       font-family: 'PT Sans', sans-serif;
     }
+
+    &.button-reverse {
+      border: 2px solid var(--game-yellow);
+      border-radius: 10px;
+      background: var(--game-yellow);
+      color: var(--game-green);
+    }
   }
 
   button:hover {
     filter: brightness(1.15);
   }
+
+
 
   :focus-visible {
     outline: 3px solid var(--game-yellow);
@@ -432,8 +441,27 @@ body.game-page {
   }
 
   .archive-list {
-    padding: 1rem;
+    background-color: var(--game-white);
+    border: 1px solid var(--game-black);
+      border-radius: 10px;
+      p {
+        margin: 0;
+      }
+    .archive-date-accordion-title {
+      background-color: var(--game-green);
+      color: var(--game-white);
+      text-align: left;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 0;
+    }
+    .archive-single-game-wrapper {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--game-black);
+    }
   }
+
+
 
 }
 
@@ -499,6 +527,9 @@ body.game-page {
   display: flex;
   &.jcsb {
     justify-content: space-between;
+  }
+  &.aic {
+    align-items: center;
   }
 }
 

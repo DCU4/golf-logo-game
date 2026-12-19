@@ -47,17 +47,18 @@
         <br>
         <p><a class="button" href="/">Play the Latest Game &rarr;</a></p>
       </div>
-      <section id="archive-list">
-        <% console.log(games) %>
-        <% games.forEach((game, i) => { 
-          // console.log(game)
+      <section class="archive-list">
+        <% Object.entries(games).forEach(([date, game]) => { 
+          console.log(game);
           %>
-           <button><%= game.date %></button>
-          <div class="archive-game-wrapper flex jcsb">
-            <p><%= //game.games.gameDateNormalized %></p>
-            <p><%= // game.games.averageScore %></p>
+          <h4 class="archive-date-accordion-title title"><%= date %></h4>
+          <% game.forEach((g) => { %>
+          <div class="archive-single-game-wrapper flex aic jcsb">
+            <p><%= g.gameDateNormalized %></p>
+            <p class="button button-reverse"><%= g.averageScore %></p>
           </div>
-        <% }) %>
+          <% }); %>
+        <% }); %>
       </section>
     </div>
     <noscript>This game requires JavaScript to play.</noscript>
