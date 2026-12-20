@@ -222,6 +222,42 @@ app.get('/api/game', async (req, res) => {
 });
 
 
+// all games
+app.get('/golf-logo-game/archive', async (req, res) => {
+
+  try {
+    const games = await getAllGames();
+    const gamesFiltered = games.map((game) => {
+      return {
+        gameDate: game.fields.gameDate,
+        gameDateNormalized: normalizeGameDate(game.fields.gameDate),
+        link: `/golf-logo-game/${game.fields.gameDate}`,
+        averageScore: game.fields.scoreData?.average || '0.0'
+      }
+    });
+
+    const sortedDesc = [...gamesFiltered].sort((a, b) => b.gameDate.localeCompare(a.gameDate));
+    
+    const gamesGrouped = Object.groupBy(sortedDesc, (item) => {
+      const [year, month, day] = item.gameDate.split('-');
+      const date = new Date(year, month - 1, day);
+      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
+
+      return `${monthName} ${year}`;
+    });
+
+    // console.log(gamesGrouped)
+    res.render('archive', {
+      games: gamesGrouped
+    });
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Failed to find archive' });
+  }
+});
+
+
 // single archive pages
 app.get('/golf-logo-game/:date', async (req, res, next) => {
   try {
@@ -266,41 +302,6 @@ app.post('/record-score', async (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Failed to record score' });
-  }
-});
-
-// all games
-app.get('/golf-logo-game/archive', async (req, res) => {
-
-  try {
-    const games = await getAllGames();
-    const gamesFiltered = games.map((game) => {
-      return {
-        gameDate: game.fields.gameDate,
-        gameDateNormalized: normalizeGameDate(game.fields.gameDate),
-        link: `/golf-logo-game/${game.fields.gameDate}`,
-        averageScore: game.fields.scoreData?.average || '0.0'
-      }
-    });
-
-    const sortedDesc = [...gamesFiltered].sort((a, b) => b.gameDate.localeCompare(a.gameDate));
-    
-    const gamesGrouped = Object.groupBy(sortedDesc, (item) => {
-      const [year, month, day] = item.gameDate.split('-');
-      const date = new Date(year, month - 1, day);
-      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
-
-      return `${monthName} ${year}`;
-    });
-
-    // console.log(gamesGrouped)
-    res.render('archive', {
-      games: gamesGrouped
-    });
-
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: 'Failed to find archive' });
   }
 });
 
