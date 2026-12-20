@@ -270,7 +270,7 @@ app.post('/record-score', async (req, res) => {
 });
 
 // all games
-app.get('/golf-logo-game-archive', async (req, res) => {
+app.get('/golf-logo-game/archive', async (req, res) => {
 
   try {
     const games = await getAllGames();
