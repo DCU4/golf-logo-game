@@ -36,13 +36,13 @@ async function initializeLogoGame() {
 
   /** Convert a game object or collection into the quiz's internal data shape. */
   function readGame(response) {
-    console.log(response);
+    // console.log(response);
     const fields = (response.items ? response.items[0] : response);
     const id = response.id;
     // if (!fields || !Array.isArray(fields.logos) || fields.logos.length !== 4) {
     //   throw new Error("The game response must contain exactly four resolved logo entries.");
     // }
-    console.log(fields)
+    // console.log(fields)
     // if (typeof fields.gameTheme !== "string" || !fields.gameTheme.trim() ||
     //     typeof fields.gameDate !== "string") {
     //   throw new Error("The game response needs gameTheme and gameDate.");
@@ -78,10 +78,10 @@ async function initializeLogoGame() {
       };
     });
 
-    return { 
+    return {
       id,
-      date, 
-      theme: fields.gameTheme, 
+      date,
+      theme: fields.gameTheme,
       logos,
       successMessage
     };
@@ -153,15 +153,6 @@ async function initializeLogoGame() {
 
   // Return a success message based on the score.
   function getSuccessMessage(score, total) {
-    
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      event: 'game_completed',
-      score: Number(score),
-      total: Number(total),
-      date: game.date
-    });
-
     if (game.successMessage) {
       if (score === total) return game.successMessage;
     }
@@ -176,6 +167,51 @@ async function initializeLogoGame() {
     return `${score} out of ${total}`;
   }
 
+
+  // record score to gtm and contentful
+  async function recordScore(score = "0") {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'game_completed',
+      score: Number(score),
+      date: game.date
+    });
+    const entryId = game.id;
+
+    // show loading spinner
+    getById("game-status").textContent = "Recording score...";
+    getById("game-status").hidden = false;
+    getById("result-screen").hidden = true;
+
+
+    try {
+      const response = await fetch('/record-score', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id: entryId, score }),
+      });
+
+      // fetch() doesn't throw on HTTP 4xx/5xx errors, so check response.ok
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log(data);
+
+      getById("game-status").textContent = "Loading game...";
+      getById("game-status").hidden = true;
+      getById("result-screen").hidden = false;
+      
+      return data;
+    } catch (error) {
+      console.error('Request failed:', error);
+      throw error;
+    }
+  }
+
   /** Show and select the results text when automatic sharing is unavailable. */
   function revealShareText(message) {
     getById("share-status").textContent = message;
@@ -186,7 +222,7 @@ async function initializeLogoGame() {
   }
 
   /** Stop the timer and reveal the score, connection, and full-logo recap. */
-  function finish() {
+  async function finish() {
     if (!playing) return;
     playing = false;
     getById("previous-game").hidden = false;
@@ -198,11 +234,16 @@ async function initializeLogoGame() {
     getById("result-screen").hidden = false;
     const score = correct.filter(Boolean).length;
 
+    // record score
+    const scoreData = await recordScore(score);
+
     // extrapolate success messages into function with message changing based on score
     getById("result-title").textContent = getSuccessMessage(score, correct.length);
     getById("result-time").textContent = `${formatTime(remaining)}`;
     getById("game-connection").textContent = game.theme;
+    getById("game-average").textContent = scoreData.average;
     getById("game-recap").replaceChildren();
+
     // Build each recap item in the original question order.
     game.logos.forEach((logo, index) => {
       const item = document.createElement("li");
@@ -321,7 +362,7 @@ async function initializeLogoGame() {
     }
   });
 
-  
+
   // next and previous game function
   async function changeGame(id, date, previous = false) {
     const result = await fetch(`${container.dataset.gameUrl}?id=${id}&date=${date}&previous=${previous}`);
@@ -356,7 +397,7 @@ async function initializeLogoGame() {
       window.location.href = `/golf-logo-game/${nextGameDate}`;
     }
   });
-  
+
 
   try {
     // if body[data-game-date] exists, use it to fetch the specific game
@@ -370,7 +411,7 @@ async function initializeLogoGame() {
     });
     getById("game-status").hidden = true;
     getById("start-screen").hidden = false;
-    
+
   } catch (error) {
     console.error("Could not load logo game:", error);
     getById("game-status").textContent = `Unable to load the game. ${error.message}`;

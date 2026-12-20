@@ -11,7 +11,7 @@
   <link rel="icon" href="/img/funnel-pin-logo.png" type="image/png">
   <meta name="robots" content="noimageindex">
   <link rel="stylesheet" href="/style.css">
-  <script src="/main.js" defer></script>
+  <!-- <script src="/main.js" defer></script> -->
   <script>(function (w, d, s, l, i) {
       w[l] = w[l] || []; w[l].push({
         'gtm.start':
@@ -48,15 +48,14 @@
         <p><strong>Two</strong> minutes. <strong>Four</strong> golf logos.</p>
         <p>Test your golf logo knowledge with all Golf Logo Game quizzes.</p>
         <p>New quizzes are released Monday, Wednesday, and Friday.</p>
+        <p>Select a date to play that day's game.</p>
         <br>
         <p><a class="button" href="/">Play the Latest Game &rarr;</a></p>
       </div>
       <section class="archive-list">
         <% Object.entries(games).forEach(([date, game])=> { %>
-          <details>
-            <summary class="archive-date-accordion-title title">
-              <%= date %>
-            </summary>
+          <details <%= date === Object.keys(games)[0] ? 'open' : '' %>>
+            <summary class="archive-date-accordion-title title"><%= date %></summary>
             <% game.forEach((g)=> { %>
               <div class="archive-single-game-wrapper flex aic jcsb">
                 <a href="<%= g.link %>">
@@ -66,7 +65,7 @@
               </div>
               <% }); %>
           </details>
-            <% }); %>
+        <% }); %>
       </section>
     </div>
     <noscript>This game requires JavaScript to play.</noscript>

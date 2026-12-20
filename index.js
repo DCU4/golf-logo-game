@@ -18,9 +18,12 @@ const client = contentful.createClient({
 });
 
 const contentfulMgmt = require('contentful-management');
-const managementClient = contentfulMgmt.createClient({
-  accessToken: CONTENTFUL_MANAGEMENT_TOKEN,
-});
+const createClient = contentfulMgmt.createClient || contentfulMgmt.default.createClient;
+
+const managementClient = createClient(
+  { accessToken: CONTENTFUL_MANAGEMENT_TOKEN },
+  { defaults: { spaceId: SPACE_ID, environmentId: 'master' } },
+);
 
 
 app.use(express.static(__dirname + '/views')); // html
@@ -86,9 +89,7 @@ async function getCustomEntries(entry = '', value = '', id = '') {
 
 
 async function recordScore(entryId, newScore) {
-  const space = await managementClient.getSpace(SPACE_ID);
-  const environment = await space.getEnvironment('master');
-  const entry = await environment.getEntry(entryId);
+  const entry = await managementClient.entry.get({ entryId });
 
   const current = entry.fields.scoreData?.['en-US'] || { totalScore: 0, count: 0 };
   const totalScore = current.totalScore + newScore;
@@ -99,9 +100,8 @@ async function recordScore(entryId, newScore) {
     'en-US': { totalScore, count, average },
   };
 
-  const savedEntry = await entry.update();
-  await savedEntry.publish();
-
+  const savedEntry = await managementClient.entry.update({ entryId }, entry);
+  await managementClient.entry.publish({ entryId }, savedEntry);
 
   return { totalScore, count, average };
 }
@@ -274,12 +274,12 @@ app.get('/golf-logo-game-archive', async (req, res) => {
 
   try {
     const games = await getAllGames();
-    const gamesFiltered = games.map((game, i) => {
+    const gamesFiltered = games.map((game) => {
       return {
         gameDate: game.fields.gameDate,
         gameDateNormalized: normalizeGameDate(game.fields.gameDate),
         link: `/golf-logo-game/${game.fields.gameDate}`,
-        averageScore: game.fields.gameData?.averageScore || '0.0'
+        averageScore: game.fields.scoreData?.average || '0.0'
       }
     });
 
@@ -293,7 +293,7 @@ app.get('/golf-logo-game-archive', async (req, res) => {
       return `${monthName} ${year}`;
     });
 
-    console.log(gamesGrouped)
+    // console.log(gamesGrouped)
     res.render('archive', {
       games: gamesGrouped
     });
